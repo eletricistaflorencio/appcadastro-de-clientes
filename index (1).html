@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Florêncio Eletricista</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f4f4;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: #1f2937;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        nav button {
+            background: #f59e0b;
+            border: none;
+            padding: 10px 18px;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        nav button:hover {
+            background: #d97706;
+            transform: scale(1.02);
+        }
+
+        section {
+            display: none;
+            padding: 20px;
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        section.active {
+            display: block;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: #111827;
+            border-left: 5px solid #f59e0b;
+            padding-left: 12px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        button.action {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button.action:hover {
+            background: #1d4ed8;
+        }
+
+        .card {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 5px solid #2563eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-info {
+            flex: 1;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .card-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px 8px;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .btn-edit {
+            color: #2563eb;
+        }
+        .btn-edit:hover {
+            background: #e0e7ff;
+        }
+        .btn-delete {
+            color: #dc2626;
+        }
+        .btn-delete:hover {
+            background: #fee2e2;
+        }
+
+        .resultado {
+            background: #dcfce7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #666;
+        }
+
+        /* Responsividade */
+        @media (max-width: 600px) {
+            nav button {
+                flex: 1 0 auto;
+                font-size: 0.9rem;
+                padding: 8px 12px;
+            }
+            .card {
+                flex-direction: column;
+            }
+            .card-actions {
+                align-self: flex-end;
+            }
+            section {
+                padding: 15px;
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>⚡ Florêncio Eletricista</h1>
+    <p>Sistema de Atendimento e Gestão</p>
+</header>
+
+<nav>
+    <button onclick="mostrar('agenda')">📅 Agenda</button>
+    <button onclick="mostrar('cadastro')">📝 Cadastro Cliente</button>
+    <button onclick="mostrar('calculadora')">🧮 Calculadora</button>
+    <button onclick="mostrar('orcamento')">📄 Orçamento</button>
+    <button onclick="mostrar('recibo')">🧾 Recibo</button>
+</nav>
+
+<!-- SEÇÃO AGENDA -->
+<section id="agenda">
+    <h2>Agenda de Serviços</h2>
+    <div>
+        <input type="date" id="dataAgenda" required>
+        <input type="time" id="horaAgenda" required>
+        <select id="clienteAgenda" required>
+            <option value="">Selecione um cliente</option>
+        </select>
+        <input type="text" id="servicoAgenda" placeholder="Descrição do serviço" required>
+        <button class="action" onclick="salvarAgenda()">Salvar Agenda</button>
+    </div>
+    <div id="listaAgenda"></div>
+</section>
+
+<!-- SEÇÃO CADASTRO CLIENTE -->
+<section id="cadastro">
+    <h2>Cadastro de Clientes</h2>
+    <div>
+        <input type="text" id="nomeCliente" placeholder="Nome completo" required>
+        <input type="tel" id="telefoneCliente" placeholder="Telefone">
+        <input type="text" id="enderecoCliente" placeholder="Endereço">
+        <button class="action" onclick="cadastrarCliente()">Cadastrar Cliente</button>
+    </div>
+    <div id="listaClientes"></div>
+</section>
+
+<!-- SEÇÃO CALCULADORA -->
+<section id="calculadora">
+    <h2>Calculadora de Serviço</h2>
+    <input type="number" id="valorHora" placeholder="Valor da hora (R$)" step="0.01">
+    <input type="number" id="horasTrabalhadas" placeholder="Horas trabalhadas" step="0.5">
+    <input type="number" id="material" placeholder="Custo do material (R$)" step="0.01">
+    <button class="action" onclick="calcularServico()">Calcular</button>
+    <div id="resultadoCalc" class="resultado">Valor Total: R$ 0,00</div>
+</section>
+
+<!-- SEÇÃO ORÇAMENTO -->
+<section id="orcamento">
+    <h2>Gerar Orçamento</h2>
+    <input type="text" id="orcCliente" placeholder="Nome do cliente" required>
+    <textarea id="orcDescricao" rows="3" placeholder="Descrição dos serviços/materiais"></textarea>
+    <input type="number" id="orcValor" placeholder="Valor total (R$)" step="0.01" required>
+    <button class="action" onclick="gerarOrcamento()">Gerar Orçamento</button>
+    <div id="resultadoOrcamento"></div>
+</section>
+
+<!-- SEÇÃO RECIBO -->
+<section id="recibo">
+    <h2>Emitir Recibo</h2>
+    <input type="text" id="recCliente" placeholder="Nome do cliente" required>
+    <input type="number" id="recValor" placeholder="Valor (R$)" step="0.01" required>
+    <textarea id="recDescricao" rows="3" placeholder="Descrição do serviço"></textarea>
+    <button class="action" onclick="emitirRecibo()">Emitir Recibo</button>
+    <div id="resultadoRecibo"></div>
+</section>
+
+<footer>
+    © 2026 Florêncio Eletricista - Todos os direitos reservados
+</footer>
+
+<script>
+    // ------------------------- PERSISTÊNCIA -------------------------
+    let agenda = [];     // cada item: { id, data, hora, cliente, servico }
+    let clientes = [];   // cada item: { id, nome, telefone, endereco }
+
+    function carregarDados() {
+        const storedAgenda = localStorage.getItem('agenda');
+        if (storedAgenda) agenda = JSON.parse(storedAgenda);
+        const storedClientes = localStorage.getItem('clientes');
+        if (storedClientes) clientes = JSON.parse(storedClientes);
+        else {
+            // Cliente de exemplo
+            clientes.push({ id: Date.now(), nome: "João Silva", telefone: "(11) 99999-1234", endereco: "Rua das Flores, 123" });
+            salvarClientes();
+        }
+    }
+
+    function salvarAgendaStorage() {
+        localStorage.setItem('agenda', JSON.stringify(agenda));
+    }
+
+    function salvarClientes() {
+        localStorage.setItem('clientes', JSON.stringify(clientes));
+    }
+
+    // ------------------------- RENDERIZAÇÕES -------------------------
+    function renderizarAgenda() {
+        const container = document.getElementById('listaAgenda');
+        container.innerHTML = '';
+        if (agenda.length === 0) {
+            container.innerHTML = '<p style="margin-top:10px;">Nenhum serviço agendado.</p>';
+            return;
+        }
+        agenda.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-info">
+                    <strong>${escapeHtml(item.cliente)}</strong><br>
+                    Data: ${item.data} - Hora: ${item.hora}<br>
+                    Serviço: ${escapeHtml(item.servico)}
+                </div>
+                <div class="card-actions">
+                    <button class="btn-edit" onclick="editarAgenda(${item.id})" title="Editar">✏️</button>
+                    <button class="btn-delete" onclick="excluirAgenda(${item.id})" title="Excluir">🗑️</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function renderizarClientes() {
+        const container = document.getElementById('listaClientes');
+        container.innerHTML = '';
+        if (clientes.length === 0) {
+            container.innerHTML = '<p>Nenhum cliente cadastrado.</p>';
+            return;
+        }
+        clientes.forEach(cli => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-info">
+                    <strong>${escapeHtml(cli.nome)}</strong><br>
+                    Telefone: ${escapeHtml(cli.telefone)}<br>
+                    Endereço: ${escapeHtml(cli.endereco)}
+                </div>
+                <div class="card-actions">
+                    <button class="btn-edit" onclick="editarCliente(${cli.id})" title="Editar">✏️</button>
+                    <button class="btn-delete" onclick="excluirCliente(${cli.id})" title="Excluir">🗑️</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+        atualizarSelectClientes();
+    }
+
+    function atualizarSelectClientes() {
+        const select = document.getElementById('clienteAgenda');
+        if (!select) return;
+        const valorAtual = select.value;
+        select.innerHTML = '<option value="">Selecione um cliente</option>';
+        clientes.forEach(cli => {
+            const option = document.createElement('option');
+            option.value = cli.nome;
+            option.textContent = cli.nome;
+            select.appendChild(option);
+        });
+        if (valorAtual && clientes.some(c => c.nome === valorAtual)) {
+            select.value = valorAtual;
+        }
+    }
+
+    // ------------------------- AGENDA -------------------------
+    function salvarAgenda() {
+        const data = document.getElementById('dataAgenda').value.trim();
+        const hora = document.getElementById('horaAgenda').value.trim();
+        const cliente = document.getElementById('clienteAgenda').value;
+        const servico = document.getElementById('servicoAgenda').value.trim();
+
+        if (!data || !hora || !cliente || !servico) {
+            alert('Preencha todos os campos da agenda (data, hora, cliente e serviço).');
+            return;
+        }
+
+        // Prevenção de duplicidade (mesmo cliente, data, hora)
+        const duplicado = agenda.some(item => item.data === data && item.hora === hora && item.cliente === cliente);
+        if (duplicado) {
+            alert('Já existe um agendamento para este cliente na mesma data e horário.');
+            return;
+        }
+
+        const novoId = Date.now();
+        agenda.push({ id: novoId, data, hora, cliente, servico });
+        salvarAgendaStorage();
+        renderizarAgenda();
+
+        // Limpar campos
+        document.getElementById('dataAgenda').value = '';
+        document.getElementById('horaAgenda').value = '';
+        document.getElementById('servicoAgenda').value = '';
+        // Não limpa o select para facilitar novos agendamentos do mesmo cliente
+    }
+
+    function editarAgenda(id) {
+        const item = agenda.find(i => i.id === id);
+        if (!item) return;
+        const novaData = prompt('Nova data (AAAA-MM-DD):', item.data);
+        if (novaData === null) return;
+        const novaHora = prompt('Nova hora (HH:MM):', item.hora);
+        if (novaHora === null) return;
+        const novoServico = prompt('Descrição do serviço:', item.servico);
+        if (novoServico === null) return;
+
+        // Verificar duplicidade (exceto o próprio)
+        const duplicado = agenda.some(i => i.id !== id && i.data === novaData && i.hora === novaHora && i.cliente === item.cliente);
+        if (duplicado) {
+            alert('Já existe outro agendamento para este cliente nessa data/hora.');
+            return;
+        }
+
+        item.data = novaData;
+        item.hora = novaHora;
+        item.servico = novoServico;
+        salvarAgendaStorage();
+        renderizarAgenda();
+    }
+
+    function excluirAgenda(id) {
+        if (confirm('Deseja realmente excluir este serviço da agenda?')) {
+            agenda = agenda.filter(i => i.id !== id);
+            salvarAgendaStorage();
+            renderizarAgenda();
+        }
+    }
+
+    // ------------------------- CLIENTES -------------------------
+    function cadastrarCliente() {
+        const nome = document.getElementById('nomeCliente').value.trim();
+        const telefone = document.getElementById('telefoneCliente').value.trim();
+        const endereco = document.getElementById('enderecoCliente').value.trim();
+
+        if (!nome) {
+            alert('O nome do cliente é obrigatório.');
+            return;
+        }
+
+        const novoId = Date.now();
+        clientes.push({ id: novoId, nome, telefone, endereco });
+        salvarClientes();
+        renderizarClientes();
+
+        // Limpar campos
+        document.getElementById('nomeCliente').value = '';
+        document.getElementById('telefoneCliente').value = '';
+        document.getElementById('enderecoCliente').value = '';
+    }
+
+    function editarCliente(id) {
+        const cliente = clientes.find(c => c.id === id);
+        if (!cliente) return;
+        const novoNome = prompt('Novo nome:', cliente.nome);
+        if (novoNome === null || novoNome.trim() === '') return;
+        const novoTelefone = prompt('Novo telefone:', cliente.telefone);
+        const novoEndereco = prompt('Novo endereço:', cliente.endereco);
+        cliente.nome = novoNome.trim();
+        cliente.telefone = (novoTelefone !== null) ? novoTelefone.trim() : cliente.telefone;
+        cliente.endereco = (novoEndereco !== null) ? novoEndereco.trim() : cliente.endereco;
+        salvarClientes();
+        renderizarClientes();
+    }
+
+    function excluirCliente(id) {
+        if (confirm('Excluir este cliente? Isso também removerá todos os agendamentos relacionados a ele.')) {
+            // Encontrar nome do cliente antes de excluir
+            const cliente = clientes.find(c => c.id === id);
+            if (cliente) {
+                // Remover agendamentos com esse cliente
+                agenda = agenda.filter(item => item.cliente !== cliente.nome);
+                salvarAgendaStorage();
+            }
+            clientes = clientes.filter(c => c.id !== id);
+            salvarClientes();
+            renderizarClientes();
+            renderizarAgenda();   // Atualiza agenda pois podem ter sido removidos
+        }
+    }
+
+    // ------------------------- CALCULADORA -------------------------
+    function calcularServico() {
+        const valorHora = parseFloat(document.getElementById('valorHora').value) || 0;
+        const horas = parseFloat(document.getElementById('horasTrabalhadas').value) || 0;
+        const material = parseFloat(document.getElementById('material').value) || 0;
+        const total = (valorHora * horas) + material;
+        document.getElementById('resultadoCalc').innerHTML = `Valor Total: R$ ${total.toFixed(2)}`;
+    }
+
+    // ------------------------- ORÇAMENTO -------------------------
+    function gerarOrcamento() {
+        const cliente = document.getElementById('orcCliente').value.trim();
+        const descricao = document.getElementById('orcDescricao').value.trim();
+        const valor = parseFloat(document.getElementById('orcValor').value);
+        if (!cliente || !descricao || isNaN(valor)) {
+            alert('Preencha todos os campos do orçamento (cliente, descrição e valor).');
+            return;
+        }
+        document.getElementById('resultadoOrcamento').innerHTML = `
+            <div class="card">
+                <h3>📋 ORÇAMENTO</h3>
+                <p><strong>Cliente:</strong> ${escapeHtml(cliente)}</p>
+                <p><strong>Serviço:</strong> ${escapeHtml(descricao)}</p>
+                <p><strong>Valor:</strong> R$ ${valor.toFixed(2)}</p>
+                <p><em>Válido por 30 dias.</em></p>
+            </div>
+        `;
+        // Limpar opcional
+        document.getElementById('orcCliente').value = '';
+        document.getElementById('orcDescricao').value = '';
+        document.getElementById('orcValor').value = '';
+    }
+
+    // ------------------------- RECIBO -------------------------
+    function emitirRecibo() {
+        const cliente = document.getElementById('recCliente').value.trim();
+        const valor = parseFloat(document.getElementById('recValor').value);
+        const descricao = document.getElementById('recDescricao').value.trim();
+        if (!cliente || isNaN(valor) || !descricao) {
+            alert('Preencha todos os campos do recibo (cliente, valor e descrição).');
+            return;
+        }
+        const data = new Date().toLocaleDateString('pt-BR');
+        document.getElementById('resultadoRecibo').innerHTML = `
+            <div class="card">
+                <h3>🧾 RECIBO DE PAGAMENTO</h3>
+                <p>Recebi de <strong>${escapeHtml(cliente)}</strong> o valor de <strong>R$ ${valor.toFixed(2)}</strong>.</p>
+                <p>Referente ao serviço: ${escapeHtml(descricao)}</p>
+                <p>Data: ${data}</p>
+                <br>
+                <p>Assinatura: _______________________</p>
+            </div>
+        `;
+        // Limpar campos
+        document.getElementById('recCliente').value = '';
+        document.getElementById('recValor').value = '';
+        document.getElementById('recDescricao').value = '';
+    }
+
+    // ------------------------- UTILIDADES -------------------------
+    function escapeHtml(texto) {
+        if (!texto) return '';
+        return texto.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    function mostrar(id) {
+        document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // Inicialização
+    function init() {
+        carregarDados();
+        renderizarAgenda();
+        renderizarClientes();
+        atualizarSelectClientes();
+        // Abre a primeira seção
+        mostrar('agenda');
+    }
+
+    init();
+</script>
+</body>
+</html>
